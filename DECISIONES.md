@@ -1,5 +1,11 @@
 # LUMI · Funciones y decisiones del asistente
 
+## Versión pública y versión de referencia
+
+En [Lovable](https://lumi-code-companion.lovable.app/), cada pestaña conserva temporalmente su conversación y envía contexto al servidor. El límite es de 2000 caracteres por pregunta, 40 mensajes y 24 000 caracteres acumulados. La interfaz espera diez segundos entre envíos. La función de servidor valida los mensajes, aplica las reglas de privacidad y deriva temas de alto impacto al instructor. El aviso identifica la IA y pide verificar las respuestas. Consulta los [archivos exportados de Lovable](lovable/README.md).
+
+Los límites y ejemplos de las secciones siguientes corresponden al servidor local de referencia, que permite ensayar el flujo con preguntas independientes.
+
 ## Objetivo y recorrido
 
 LUMI ayuda a estudiantes a practicar HTML, CSS, JavaScript y técnicas de estudio. Una consulta puede terminar en una explicación, una solicitud de reformulación o una derivación al instructor. La maqueta de la primera semana conserva el flujo original y la aplicación de referencia implementa una petición HTTP desde el servidor.

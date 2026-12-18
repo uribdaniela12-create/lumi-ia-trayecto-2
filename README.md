@@ -6,7 +6,8 @@ Trayecto 2 · Experiencia de usuario, uso responsable y selección de modelos.
 
 - [Repositorio del proyecto](https://github.com/uribdaniela12-create/lumi-ia-trayecto-2)
 - [Maqueta interactiva en GitHub Pages](https://uribdaniela12-create.github.io/lumi-ia-trayecto-2/maqueta/). Funciona con respuestas locales.
-- **Aplicación en Lovable con OpenRouter:** pendiente de conectar y verificar públicamente. La URL de la maqueta es una demostración de interfaz.
+- [Probar LUMI en Lovable](https://lumi-code-companion.lovable.app/) · acceso sin registro. La derivación al instructor funciona. Durante la verificación, OpenRouter indicó límite de solicitudes (429) para las preguntas de programación.
+- [Implementación publicada y pruebas](lovable/README.md) · interfaz, reglas y conexión con OpenRouter.
 
 ## Qué revisar
 
@@ -25,4 +26,4 @@ node seleccion/matriz.js
 node conexion/pruebas.js
 ~~~
 
-Estas pruebas verifican el comportamiento local y el formato de la solicitud. La respuesta del proveedor se simula en las pruebas para evitar consumir cuota. La verificación de la aplicación pública requiere una consulta real desde un navegador sin sesión.
+Estas pruebas verifican el comportamiento local y el formato de la solicitud. La respuesta del proveedor se simula en las pruebas para evitar consumir cuota. Las pruebas públicas se describen en la carpeta lovable.
