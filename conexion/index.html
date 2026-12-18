@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LUMI · Taller de programación</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#29223e;background:linear-gradient(135deg,#f8f2ff,#fffaf5);font:16px/1.5 system-ui}main{max-width:840px;margin:auto;padding:24px 18px;display:flex;flex-direction:column;min-height:100dvh}header,form,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}strong{font-size:23px;color:#5835af}button,textarea{font:inherit;border:1px solid #d6cae9;border-radius:14px;background:white;padding:10px 16px;color:inherit}button{cursor:pointer}button:hover{border-color:#5933b8}button:disabled{opacity:.65}form{background:white;padding:10px;border-radius:21px;box-shadow:0 12px 44px #42277814;flex-wrap:wrap}textarea{resize:vertical;flex:1;min-width:180px;border:0}form button{background:#5835af;color:white}#chat{flex:1;padding-block:22px}article{white-space:pre-wrap;max-width:90%;border-radius:20px;background:white;padding:15px 19px;margin:15px 0;overflow-wrap:anywhere}article.usuario{background:#54329b;color:white;margin-left:auto;width:fit-content}small{display:block;color:#625a70;margin-top:12px}nav{flex-wrap:wrap;justify-content:start}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1.5px;line-height:1.12;margin:10vh 0 24px}a{color:#5122ae}details{margin-top:18px}summary{cursor:pointer}
+</style></head>
+<body><main><header><strong>✦ LUMI AI</strong><button id="nuevo">Nueva conversación</button></header>
+<small>Asistente de estudio con IA · Gemma 4 26B vía OpenRouter. Puede equivocarse. Verifica las respuestas y evita compartir datos personales.</small>
+<section id="chat" aria-live="polite"></section>
+<form><textarea maxlength="600" rows="2" aria-label="Pregunta" placeholder="Escribe tu pregunta de programación" required></textarea><button>Enviar ↑</button></form>
+<small>Cada consulta es independiente. El chat solo se muestra en esta pestaña. Las preguntas de estudio se procesan mediante OpenRouter.</small>
+<details><summary>Hablar con mi instructor</summary><p>Abre el borrador, añade la dirección institucional de tu instructor y describe el tema sin información privada.</p><a href="mailto:?subject=Consulta%20de%20programaci%C3%B3n&body=Hola%2C%20necesito%20orientaci%C3%B3n%20sobre%20">Preparar correo</a></details></main>
+<script src="/reglas.js"></script><script>
+const chat=document.querySelector('#chat'),campo=document.querySelector('textarea'),form=document.querySelector('form'),enviar=form.querySelector('button');
+let actual;
+function limpiar(){
+ actual?.abort();actual=null;enviar.disabled=false;campo.value='';
+ chat.innerHTML='<h1>¿Qué quieres practicar hoy?</h1><nav><button>¿Qué es HTML?</button><button>Explícame Flexbox en CSS</button><button>¿Cómo funciona un bucle en JavaScript?</button></nav>';
+ chat.querySelectorAll('button').forEach(b=>b.onclick=()=>{campo.value=b.textContent;form.requestSubmit()});
+ campo.focus();
+}
+function mensaje(t,clase=''){
+ const a=document.createElement('article');a.className=clase;a.textContent=t;chat.append(a);a.scrollIntoView({block:'nearest'});return a;
+}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const pregunta=Lumi.protegerDatos(campo.value.trim());
+ if(!pregunta||actual)return;
+ chat.querySelector('h1')?.remove();chat.querySelector('nav')?.remove();
+ mensaje(pregunta,'usuario');campo.value='';enviar.disabled=true;
+ const control=actual=new AbortController(),burbuja=mensaje('Consultando…');
+ try{
+  const r=await fetch('/consulta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pregunta}),signal:control.signal});
+  const d=await r.json();burbuja.textContent=d.mensaje;
+  if(d.origen==='IA'){
+   const nota=document.createElement('small');nota.textContent='IA · '+d.modelo+' · Verificación sugerida, sin consulta web en tiempo real. ';
+   const link=document.createElement('a');link.href=d.referencia;link.textContent='MDN · '+d.tema;link.target='_blank';link.rel='noopener noreferrer';nota.append(link);burbuja.append(nota)
+  }else if(d.humano)document.querySelector('details').open=true;
+ }catch{burbuja.textContent='No se pudo conectar. Revisa el servidor o pide ayuda al instructor.'}
+ finally{if(actual===control){actual=null;enviar.disabled=false;campo.focus()}}
+};
+document.querySelector('#nuevo').onclick=limpiar;limpiar();
+</script></body></html>
